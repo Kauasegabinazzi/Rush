@@ -1,0 +1,14 @@
+{
+  "name": "Rush.Replay",
+  "rootNamespace": "Rush.Replay",
+  "references": ["Rush.Core", "Rush.Movement"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -112,3 +112,7 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Asset Store packages (license forbids redistribution) - download them yourself, see CREDITS.txt
+/[Aa]ssets/ThirdParty/
+/[Aa]ssets/ThirdParty.meta

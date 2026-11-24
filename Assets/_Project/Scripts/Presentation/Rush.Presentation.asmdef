@@ -1,0 +1,22 @@
+{
+  "name": "Rush.Presentation",
+  "rootNamespace": "Rush.Presentation",
+  "references": [
+    "Rush.Core",
+    "Rush.Movement",
+    "Rush.Race",
+    "Rush.Replay",
+    "Unity.InputSystem",
+    "Unity.Cinemachine",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
