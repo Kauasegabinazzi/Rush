@@ -11,20 +11,27 @@ namespace Rush.Movement
 
         private CharacterController controller;
         private RushControls controls;
-        private Vector3 planarVelocity;
-        private float verticalSpeed;
+        private readonly CoyoteTimer coyote = new CoyoteTimer();
+        private readonly InputBuffer jumpBuffer = new InputBuffer();
 
-        public float Speed => planarVelocity.magnitude;
+        private GroundedState groundedState;
+        private AirState airState;
+        private MovementState currentState;
+
+        public float Speed => PlanarVelocity.magnitude;
         public bool IsGrounded => controller.isGrounded;
-
         public Vector3 GroundNormal { get; private set; } = Vector3.up;
         public float GroundAngle => Vector3.Angle(GroundNormal, Vector3.up);
-        public float VerticalSpeed => verticalSpeed;
-        private bool isJumping;
+        public float VerticalSpeed { get; internal set; }
+        public string StateName => currentState == null ? "-" : currentState.Name;
 
-        private readonly CoyoteTimer coyote = new CoyoteTimer();
-
-        private readonly InputBuffer jumpBuffer = new InputBuffer();
+        internal MovementSettings Settings => settings;
+        internal Vector3 PlanarVelocity { get; set; }
+        internal bool IsJumping { get; set; }
+        internal Vector3 MoveDirection { get; private set; }
+        internal bool JumpHeld { get; private set; }
+        internal GroundedState Ground => groundedState;
+        internal AirState Air => airState;
 
         private void Awake()
         {
@@ -33,37 +40,83 @@ namespace Rush.Movement
 
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
+
+            groundedState = new GroundedState(this);
+            airState = new AirState(this);
+            ChangeState(airState);
         }
 
         private void OnEnable() => controls.Player.Enable();
         private void OnDisable() => controls.Player.Disable();
-
         private void OnDestroy() => controls.Dispose();
 
         private void Update()
         {
             float dt = Time.deltaTime;
 
-            Vector3 moveDirection = GetCameraRelativeInput();
-            UpdatePlanarVelocity(moveDirection, dt);
-            UpdateVerticalSpeed(dt);
+            ReadInput(dt);
+
+            currentState.Tick(dt);
             RotateTowardMovement(dt);
 
-            Vector3 velocity = planarVelocity + Vector3.up * verticalSpeed;
-
+            Vector3 velocity = PlanarVelocity + Vector3.up * VerticalSpeed;
             CollisionFlags hits = controller.Move(velocity * dt);
 
-            if ((hits & CollisionFlags.Above) != 0 && verticalSpeed > 0f)
-                verticalSpeed = 0f;
+            if ((hits & CollisionFlags.Above) != 0 && VerticalSpeed > 0f)
+                VerticalSpeed = 0f;
 
             if (!controller.isGrounded)
                 GroundNormal = Vector3.up;
         }
 
+        internal void ChangeState(MovementState next)
+        {
+            if (next == currentState)
+                return;
+
+            currentState?.Exit();
+            currentState = next;
+            currentState.Enter();
+        }
+
+        internal void ApplyRunning(float dt)
+        {
+            bool hasInput = MoveDirection.sqrMagnitude > 0.0001f;
+            Vector3 targetVelocity = MoveDirection * settings.MaxSpeed;
+            float rate = hasInput ? settings.Acceleration : settings.Deceleration;
+
+            PlanarVelocity = Vector3.MoveTowards(PlanarVelocity, targetVelocity, rate * dt);
+        }
+
+        internal bool TryJump()
+        {
+            if (!jumpBuffer.HasPress(settings.JumpBufferTime) || !coyote.CanJump(settings.CoyoteTime))
+                return false;
+
+            VerticalSpeed = settings.JumpVelocity;
+            IsJumping = true;
+            coyote.Consume();
+            jumpBuffer.Consume();
+            return true;
+        }
+
+        internal void ApplyGravity(float dt)
+        {
+            float multiplier = VerticalSpeed < 0f ? settings.FallGravityMultiplier : 1f;
+            VerticalSpeed += settings.Gravity * multiplier * dt;
+        }
+
+        private void ReadInput(float dt)
+        {
+            MoveDirection = GetCameraRelativeInput();
+            JumpHeld = controls.Player.Jump.IsPressed();
+            jumpBuffer.Tick(controls.Player.Jump.WasPressedThisFrame(), dt);
+            coyote.Tick(controller.isGrounded, dt);
+        }
+
         private Vector3 GetCameraRelativeInput()
         {
             Vector2 input = controls.Player.Move.ReadValue<Vector2>();
-
             input = Vector2.ClampMagnitude(input, 1f);
 
             if (cameraTransform == null)
@@ -79,65 +132,12 @@ namespace Rush.Movement
             return forward * input.y + right * input.x;
         }
 
-        private void UpdatePlanarVelocity(Vector3 moveDirection, float dt)
-        {
-            bool hasInput = moveDirection.sqrMagnitude > 0.0001f;
-
-            Vector3 targetVelocity = moveDirection * settings.MaxSpeed;
-
-            float rate = hasInput ? settings.Acceleration : settings.Deceleration;
-
-            planarVelocity = Vector3.MoveTowards(planarVelocity, targetVelocity, rate * dt);
-        }
-
-        private void UpdateVerticalSpeed(float dt)
-        {
-            bool grounded = controller.isGrounded;
-
-            bool jumpPressed = controls.Player.Jump.WasPressedThisFrame();
-            bool jumpHeld = controls.Player.Jump.IsPressed();
-
-            if (grounded && verticalSpeed < 0f)
-            {
-                verticalSpeed = -2f;
-                isJumping = false;
-            }
-
-            coyote.Tick(grounded, dt);
-
-            jumpBuffer.Tick(jumpPressed, dt);
-
-            if (jumpBuffer.HasPress(settings.JumpBufferTime) && coyote.CanJump(settings.CoyoteTime))
-            {
-                verticalSpeed = settings.JumpVelocity;
-                isJumping = true;
-                coyote.Consume();
-                jumpBuffer.Consume();
-            }
-
-            if (isJumping && verticalSpeed > 0f && !jumpHeld)
-            {
-                verticalSpeed *= settings.JumpCutMultiplier;
-                isJumping = false;
-            }
-
-            if (verticalSpeed <= 0f)
-                isJumping = false;
-
-            if (!grounded || verticalSpeed > 0f)
-            {
-                float multiplier = verticalSpeed < 0f ? settings.FallGravityMultiplier : 1f;
-                verticalSpeed += settings.Gravity * multiplier * dt;
-            }
-        }
-
         private void RotateTowardMovement(float dt)
         {
-            if (planarVelocity.sqrMagnitude < 0.01f)
+            if (PlanarVelocity.sqrMagnitude < 0.01f)
                 return;
 
-            Quaternion targetRotation = Quaternion.LookRotation(planarVelocity, Vector3.up);
-
+            Quaternion targetRotation = Quaternion.LookRotation(PlanarVelocity, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, settings.TurnSpeed * dt);
         }
 
@@ -148,6 +148,5 @@ namespace Rush.Movement
             if (hit.point.y <= bottomSphereY)
                 GroundNormal = hit.normal;
         }
-
     }
 }
