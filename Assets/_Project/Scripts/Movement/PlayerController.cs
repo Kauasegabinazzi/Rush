@@ -1,4 +1,5 @@
 using UnityEngine;
+using Rush.Core;
 
 namespace Rush.Movement
 {
@@ -20,6 +21,8 @@ namespace Rush.Movement
         public float GroundAngle => Vector3.Angle(GroundNormal, Vector3.up);
         public float VerticalSpeed => verticalSpeed;
         private bool isJumping;
+
+        private readonly CoyoteTimer coyote = new CoyoteTimer();
 
         private void Awake()
         {
@@ -98,10 +101,13 @@ namespace Rush.Movement
                 isJumping = false;
             }
 
-            if (grounded && jumpPressed)
+            coyote.Tick(grounded, dt);
+
+            if (jumpPressed && coyote.CanJump(settings.CoyoteTime))
             {
                 verticalSpeed = settings.JumpVelocity;
                 isJumping = true;
+                coyote.Consume();
             }
 
             if (isJumping && verticalSpeed > 0f && !jumpHeld)
