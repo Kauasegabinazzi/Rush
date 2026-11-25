@@ -24,6 +24,8 @@ namespace Rush.Movement
 
         private readonly CoyoteTimer coyote = new CoyoteTimer();
 
+        private readonly InputBuffer jumpBuffer = new InputBuffer();
+
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
@@ -103,11 +105,14 @@ namespace Rush.Movement
 
             coyote.Tick(grounded, dt);
 
-            if (jumpPressed && coyote.CanJump(settings.CoyoteTime))
+            jumpBuffer.Tick(jumpPressed, dt);
+
+            if (jumpBuffer.HasPress(settings.JumpBufferTime) && coyote.CanJump(settings.CoyoteTime))
             {
                 verticalSpeed = settings.JumpVelocity;
                 isJumping = true;
                 coyote.Consume();
+                jumpBuffer.Consume();
             }
 
             if (isJumping && verticalSpeed > 0f && !jumpHeld)
