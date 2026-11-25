@@ -9,13 +9,15 @@ namespace Rush.Movement
         public override void Enter()
         {
             player.IsJumping = false;
-            player.VerticalSpeed = -2f;
+            player.VerticalSpeed = PlayerController.GroundStickSpeed;
         }
 
         public override void Tick(float dt)
         {
             player.ApplyRunning(dt);
-            player.VerticalSpeed = -2f;
+            player.ApplySlopeGravity(dt);
+
+            player.VerticalSpeed = player.SlopeVerticalSpeed() + PlayerController.GroundStickSpeed;
 
             if (player.TryJump())
             {

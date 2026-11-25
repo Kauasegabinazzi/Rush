@@ -9,6 +9,8 @@ namespace Rush.Movement
         [SerializeField] private MovementSettings settings;
         [SerializeField] private Transform cameraTransform;
 
+        internal const float GroundStickSpeed = -2f;
+
         private CharacterController controller;
         private RushControls controls;
         private readonly CoyoteTimer coyote = new CoyoteTimer();
@@ -30,6 +32,7 @@ namespace Rush.Movement
         internal bool IsJumping { get; set; }
         internal Vector3 MoveDirection { get; private set; }
         internal bool JumpHeld { get; private set; }
+        internal bool HasMoveInput => MoveDirection.sqrMagnitude > 0.0001f;
         internal GroundedState Ground => groundedState;
         internal AirState Air => airState;
 
@@ -81,11 +84,30 @@ namespace Rush.Movement
 
         internal void ApplyRunning(float dt)
         {
-            bool hasInput = MoveDirection.sqrMagnitude > 0.0001f;
-            Vector3 targetVelocity = MoveDirection * settings.MaxSpeed;
-            float rate = hasInput ? settings.Acceleration : settings.Deceleration;
+            float speed = PlanarVelocity.magnitude;
 
-            PlanarVelocity = Vector3.MoveTowards(PlanarVelocity, targetVelocity, rate * dt);
+            if (!HasMoveInput)
+            {
+                PlanarVelocity = Vector3.MoveTowards(PlanarVelocity, Vector3.zero, settings.Deceleration * dt);
+            }
+            else if (speed <= settings.MaxSpeed)
+            {
+                Vector3 targetVelocity = MoveDirection * settings.MaxSpeed;
+                PlanarVelocity = Vector3.MoveTowards(PlanarVelocity, targetVelocity, settings.Acceleration * dt);
+            }
+            else
+            {
+                Vector3 direction = PlanarVelocity / speed;
+
+                bool braking = Vector3.Dot(direction, MoveDirection) < 0f;
+                float drag = braking ? settings.Deceleration : settings.OverspeedDrag;
+
+                direction = Vector3.RotateTowards(direction, MoveDirection.normalized, settings.OverspeedTurnSpeed * Mathf.Deg2Rad * dt, 0f);
+
+                speed = Mathf.MoveTowards(speed, settings.MaxSpeed, drag * dt);
+
+                PlanarVelocity = direction * speed;
+            }
         }
 
         internal bool TryJump()
@@ -104,6 +126,29 @@ namespace Rush.Movement
         {
             float multiplier = VerticalSpeed < 0f ? settings.FallGravityMultiplier : 1f;
             VerticalSpeed += settings.Gravity * multiplier * dt;
+        }
+
+        internal void ApplySlopeGravity(float dt)
+        {
+            if (!HasMoveInput)
+                return;
+
+            Vector3 slopeGravity = Vector3.ProjectOnPlane(Vector3.up * settings.Gravity, GroundNormal);
+
+            slopeGravity.y = 0f;
+
+            PlanarVelocity += slopeGravity * settings.SlopeGravityMultiplier * dt;
+            PlanarVelocity = Vector3.ClampMagnitude(PlanarVelocity, settings.MaxSlopeSpeed);
+        }
+
+        internal float SlopeVerticalSpeed()
+        {
+            Vector3 n = GroundNormal;
+
+            if (n.y < 0.01f)
+                return 0f;
+
+            return -(PlanarVelocity.x * n.x + PlanarVelocity.z * n.z) / n.y;
         }
 
         private void ReadInput(float dt)

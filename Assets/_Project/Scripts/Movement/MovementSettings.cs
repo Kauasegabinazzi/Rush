@@ -22,6 +22,12 @@ namespace Rush.Movement
         [SerializeField, Range(0f, 0.3f)] private float coyoteTime = 0.1f;
         [SerializeField, Range(0f, 0.3f)] private float jumpBufferTime = 0.15f;
 
+        [Header("Momentum")]
+        [SerializeField, Range(0f, 3f)] private float slopeGravityMultiplier = 1f;
+        [SerializeField, Min(0)] private float overspeedDrag = 4f;
+        [SerializeField, Min(0)] private float overspeedTurnSpeed = 180f;
+        [SerializeField, Min(0)] private float maxSlopeSpeed = 40f;
+
         public float MaxSpeed => maxSpeed;
         public float Acceleration => acceleration;
         public float Deceleration => deceleration;
@@ -33,6 +39,11 @@ namespace Rush.Movement
 
         public float CoyoteTime => coyoteTime;
         public float JumpBufferTime => jumpBufferTime;
+
+        public float SlopeGravityMultiplier => slopeGravityMultiplier;
+        public float OverspeedDrag => overspeedDrag;
+        public float OverspeedTurnSpeed => overspeedTurnSpeed;
+        public float MaxSlopeSpeed => maxSlopeSpeed;
 
         public float JumpVelocity => Mathf.Sqrt(2f * Mathf.Abs(gravity) * jumpHeight);
     }
