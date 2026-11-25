@@ -16,6 +16,10 @@ namespace Rush.Movement
         public float Speed => planarVelocity.magnitude;
         public bool IsGrounded => controller.isGrounded;
 
+        public Vector3 GroundNormal { get; private set; } = Vector3.up;
+        public float GroundAngle => Vector3.Angle(GroundNormal, Vector3.up);
+        public float VerticalSpeed => verticalSpeed;
+
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
@@ -41,6 +45,9 @@ namespace Rush.Movement
 
             Vector3 velocity = planarVelocity + Vector3.up * verticalSpeed;
             controller.Move(velocity * dt);
+
+            if (!controller.isGrounded)
+                GroundNormal = Vector3.up;
         }
 
         private Vector3 GetCameraRelativeInput()
@@ -93,6 +100,14 @@ namespace Rush.Movement
             Quaternion targetRotation = Quaternion.LookRotation(planarVelocity, Vector3.up);
 
             transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, settings.TurnSpeed * dt);
+        }
+
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            float bottomSphereY = transform.position.y + controller.center.y - controller.height * 0.5f + controller.radius;
+
+            if (hit.point.y <= bottomSphereY)
+                GroundNormal = hit.normal;
         }
 
     }
