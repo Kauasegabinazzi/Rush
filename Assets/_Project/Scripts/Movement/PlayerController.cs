@@ -68,6 +68,8 @@ namespace Rush.Movement
             if ((hits & CollisionFlags.Above) != 0 && VerticalSpeed > 0f)
                 VerticalSpeed = 0f;
 
+            currentState.AfterMove();
+
             if (!controller.isGrounded)
                 GroundNormal = Vector3.up;
         }
@@ -149,6 +151,22 @@ namespace Rush.Movement
                 return 0f;
 
             return -(PlanarVelocity.x * n.x + PlanarVelocity.z * n.z) / n.y;
+        }
+
+        internal bool TrySnapToGround()
+        {
+            float radius = controller.radius * 0.9f;
+            Vector3 origin = transform.position + controller.center + Vector3.down * (controller.height * 0.5f - controller.radius);
+
+            if (!Physics.SphereCast(origin, radius, Vector3.down, out RaycastHit hit, settings.SnapDistance, settings.GroundLayers, QueryTriggerInteraction.Ignore))
+                return false;
+
+            if (Vector3.Angle(hit.normal, Vector3.up) > controller.slopeLimit)
+                return false;
+
+            controller.Move(Vector3.down * (hit.distance + controller.skinWidth));
+            GroundNormal = hit.normal;
+            return true;
         }
 
         private void ReadInput(float dt)

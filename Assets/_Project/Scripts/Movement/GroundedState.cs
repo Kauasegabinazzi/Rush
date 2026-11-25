@@ -28,5 +28,11 @@ namespace Rush.Movement
             if (!player.IsGrounded)
                 player.ChangeState(player.Air);
         }
+
+        public override void AfterMove()
+        {
+            if (!player.IsGrounded && player.VerticalSpeed <= 0f)
+                player.TrySnapToGround();
+        }
     }
 }

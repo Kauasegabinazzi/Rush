@@ -28,6 +28,10 @@ namespace Rush.Movement
         [SerializeField, Min(0)] private float overspeedTurnSpeed = 180f;
         [SerializeField, Min(0)] private float maxSlopeSpeed = 40f;
 
+        [Header("Ground Snap")]
+        [SerializeField, Range(0f, 2f)] private float snapDistance = 0.6f;
+        [SerializeField] private LayerMask groundLayers = ~0;
+
         public float MaxSpeed => maxSpeed;
         public float Acceleration => acceleration;
         public float Deceleration => deceleration;
@@ -44,6 +48,9 @@ namespace Rush.Movement
         public float OverspeedDrag => overspeedDrag;
         public float OverspeedTurnSpeed => overspeedTurnSpeed;
         public float MaxSlopeSpeed => maxSlopeSpeed;
+
+        public float SnapDistance => snapDistance;
+        public LayerMask GroundLayers => groundLayers;
 
         public float JumpVelocity => Mathf.Sqrt(2f * Mathf.Abs(gravity) * jumpHeight);
     }

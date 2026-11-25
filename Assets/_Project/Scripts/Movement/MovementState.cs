@@ -11,5 +11,7 @@ namespace Rush.Movement
 
         public abstract void Tick(float dt);
         public virtual void Exit() { }
+
+        public virtual void AfterMove() { }
     }
 }
