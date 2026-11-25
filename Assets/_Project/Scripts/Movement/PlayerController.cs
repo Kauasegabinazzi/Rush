@@ -19,6 +19,7 @@ namespace Rush.Movement
         public Vector3 GroundNormal { get; private set; } = Vector3.up;
         public float GroundAngle => Vector3.Angle(GroundNormal, Vector3.up);
         public float VerticalSpeed => verticalSpeed;
+        private bool isJumping;
 
         private void Awake()
         {
@@ -44,7 +45,11 @@ namespace Rush.Movement
             RotateTowardMovement(dt);
 
             Vector3 velocity = planarVelocity + Vector3.up * verticalSpeed;
-            controller.Move(velocity * dt);
+
+            CollisionFlags hits = controller.Move(velocity * dt);
+
+            if ((hits & CollisionFlags.Above) != 0 && verticalSpeed > 0f)
+                verticalSpeed = 0f;
 
             if (!controller.isGrounded)
                 GroundNormal = Vector3.up;
@@ -82,13 +87,36 @@ namespace Rush.Movement
 
         private void UpdateVerticalSpeed(float dt)
         {
-            if (controller.isGrounded && verticalSpeed < 0f)
+            bool grounded = controller.isGrounded;
+
+            bool jumpPressed = controls.Player.Jump.WasPressedThisFrame();
+            bool jumpHeld = controls.Player.Jump.IsPressed();
+
+            if (grounded && verticalSpeed < 0f)
             {
                 verticalSpeed = -2f;
+                isJumping = false;
             }
-            else
+
+            if (grounded && jumpPressed)
             {
-                verticalSpeed += settings.Gravity * dt;
+                verticalSpeed = settings.JumpVelocity;
+                isJumping = true;
+            }
+
+            if (isJumping && verticalSpeed > 0f && !jumpHeld)
+            {
+                verticalSpeed *= settings.JumpCutMultiplier;
+                isJumping = false;
+            }
+
+            if (verticalSpeed <= 0f)
+                isJumping = false;
+
+            if (!grounded || verticalSpeed > 0f)
+            {
+                float multiplier = verticalSpeed < 0f ? settings.FallGravityMultiplier : 1f;
+                verticalSpeed += settings.Gravity * multiplier * dt;
             }
         }
 
