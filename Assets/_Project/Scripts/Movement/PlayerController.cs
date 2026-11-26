@@ -15,6 +15,7 @@ namespace Rush.Movement
         private RushControls controls;
         private readonly CoyoteTimer coyote = new CoyoteTimer();
         private readonly InputBuffer jumpBuffer = new InputBuffer();
+        private readonly InputBuffer diveBuffer = new InputBuffer();
 
         private GroundedState groundedState;
         private AirState airState;
@@ -27,6 +28,8 @@ namespace Rush.Movement
         public float GroundAngle => Vector3.Angle(GroundNormal, Vector3.up);
         public float VerticalSpeed { get; internal set; }
         public string StateName => currentState == null ? "-" : currentState.Name;
+        public LandingQuality LastLanding { get; private set; } = LandingQuality.None;
+        public float LastImpactSpeed { get; private set; }
 
         internal MovementSettings Settings => settings;
         internal Vector3 PlanarVelocity { get; set; }
@@ -178,12 +181,40 @@ namespace Rush.Movement
             return true;
         }
 
+        internal void Land()
+        {
+            LastImpactSpeed = -VerticalSpeed;
+
+            bool perfect = diveBuffer.HasPress(settings.PerfectLandingWindow);
+            diveBuffer.Consume();
+
+            if (perfect)
+            {
+                Vector3 direction = PlanarVelocity.sqrMagnitude > 0.01f ? PlanarVelocity.normalized : transform.forward;
+
+                float newSpeed = Mathf.Min(PlanarVelocity.magnitude + settings.PerfectLandingBoost, settings.MaxSlopeSpeed);
+
+                PlanarVelocity = direction * newSpeed;
+                LastLanding = LandingQuality.Perfect;
+            }
+            else if (LastImpactSpeed > settings.HardLandingSpeed)
+            {
+                PlanarVelocity *= settings.HardLandingSpeedKeep;
+                LastLanding = LandingQuality.Hard;
+            }
+            else
+            {
+                LastLanding = LandingQuality.Normal;
+            }
+        }
+
         private void ReadInput(float dt)
         {
             MoveDirection = GetCameraRelativeInput();
             JumpHeld = controls.Player.Jump.IsPressed();
             DiveHeld = controls.Player.Dive.IsPressed();
             jumpBuffer.Tick(controls.Player.Jump.WasPressedThisFrame(), dt);
+            diveBuffer.Tick(controls.Player.Dive.WasPressedThisFrame(), dt);
             coyote.Tick(controller.isGrounded, dt);
         }
 

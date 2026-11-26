@@ -8,6 +8,7 @@ namespace Rush.Movement
 
         public override void Enter()
         {
+            player.Land();
             player.IsJumping = false;
             player.VerticalSpeed = PlayerController.GroundStickSpeed;
         }

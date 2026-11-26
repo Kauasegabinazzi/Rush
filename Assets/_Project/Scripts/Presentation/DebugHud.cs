@@ -38,6 +38,7 @@ namespace Rush.Presentation
             string grounded = player.IsGrounded ? "<color=#6fdc96>YES</color>" : "<color=#ff8f8f>NO</color>";
 
             string text = $"State      {player.StateName}\n" +
+                $"Landing    {player.LastLanding} ({player.LastImpactSpeed:0} m/s)\n" +
                 $"FPS        {smoothedFps:0}\n" +
                 $"Speed      {player.Speed:0.0} m/s  ({player.Speed * 3.6f:0} km/h)\n" +
                 $"Vertical   {player.VerticalSpeed:0.0} m/s\n" +

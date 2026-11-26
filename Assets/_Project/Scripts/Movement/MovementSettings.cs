@@ -36,6 +36,12 @@ namespace Rush.Movement
         [SerializeField, Min(0)] private float diveSpeed = 45f;
         [SerializeField, Min(0)] private float diveAcceleration = 150f;
 
+        [Header("Landing")]
+        [SerializeField, Range(0f, 0.5f)] private float perfectLandingWindow = 0.2f;
+        [SerializeField, Min(0)] private float perfectLandingBoost = 5f;
+        [SerializeField, Min(0)] private float hardLandingSpeed = 28f;
+        [SerializeField, Range(0f, 1f)] private float hardLandingSpeedKeep = 0.6f;
+
         public float MaxSpeed => maxSpeed;
         public float Acceleration => acceleration;
         public float Deceleration => deceleration;
@@ -57,6 +63,11 @@ namespace Rush.Movement
         public LayerMask GroundLayers => groundLayers;
         public float DiveSpeed => diveSpeed;
         public float DiveAcceleration => diveAcceleration;
+
+        public float PerfectLandingWindow => perfectLandingWindow;
+        public float PerfectLandingBoost => perfectLandingBoost;
+        public float HardLandingSpeed => hardLandingSpeed;
+        public float HardLandingSpeedKeep => hardLandingSpeedKeep;
 
         public float JumpVelocity => Mathf.Sqrt(2f * Mathf.Abs(gravity) * jumpHeight);
     }
