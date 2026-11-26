@@ -18,6 +18,7 @@ namespace Rush.Movement
 
         private GroundedState groundedState;
         private AirState airState;
+        private DiveState diveState;
         private MovementState currentState;
 
         public float Speed => PlanarVelocity.magnitude;
@@ -32,6 +33,8 @@ namespace Rush.Movement
         internal bool IsJumping { get; set; }
         internal Vector3 MoveDirection { get; private set; }
         internal bool JumpHeld { get; private set; }
+        internal bool DiveHeld { get; private set; }
+        internal DiveState Dive => diveState;
         internal bool HasMoveInput => MoveDirection.sqrMagnitude > 0.0001f;
         internal GroundedState Ground => groundedState;
         internal AirState Air => airState;
@@ -46,6 +49,7 @@ namespace Rush.Movement
 
             groundedState = new GroundedState(this);
             airState = new AirState(this);
+            diveState = new DiveState(this);
             ChangeState(airState);
         }
 
@@ -130,6 +134,11 @@ namespace Rush.Movement
             VerticalSpeed += settings.Gravity * multiplier * dt;
         }
 
+        internal void ApplyDive(float dt)
+        {
+            VerticalSpeed = Mathf.MoveTowards(VerticalSpeed, -settings.DiveSpeed, settings.DiveAcceleration * dt);
+        }
+
         internal void ApplySlopeGravity(float dt)
         {
             if (!HasMoveInput)
@@ -173,6 +182,7 @@ namespace Rush.Movement
         {
             MoveDirection = GetCameraRelativeInput();
             JumpHeld = controls.Player.Jump.IsPressed();
+            DiveHeld = controls.Player.Dive.IsPressed();
             jumpBuffer.Tick(controls.Player.Jump.WasPressedThisFrame(), dt);
             coyote.Tick(controller.isGrounded, dt);
         }

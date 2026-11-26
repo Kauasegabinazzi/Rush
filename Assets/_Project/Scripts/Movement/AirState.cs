@@ -8,6 +8,12 @@ namespace Rush.Movement
 
         public override void Tick(float dt)
         {
+            if (player.DiveHeld)
+            {
+                player.ChangeState(player.Dive);
+                return;
+            }
+
             player.ApplyRunning(dt);
 
             player.TryJump();

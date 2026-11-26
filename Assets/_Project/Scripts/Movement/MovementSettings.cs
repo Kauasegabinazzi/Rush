@@ -32,6 +32,10 @@ namespace Rush.Movement
         [SerializeField, Range(0f, 2f)] private float snapDistance = 0.6f;
         [SerializeField] private LayerMask groundLayers = ~0;
 
+        [Header("Dive")]
+        [SerializeField, Min(0)] private float diveSpeed = 45f;
+        [SerializeField, Min(0)] private float diveAcceleration = 150f;
+
         public float MaxSpeed => maxSpeed;
         public float Acceleration => acceleration;
         public float Deceleration => deceleration;
@@ -51,6 +55,8 @@ namespace Rush.Movement
 
         public float SnapDistance => snapDistance;
         public LayerMask GroundLayers => groundLayers;
+        public float DiveSpeed => diveSpeed;
+        public float DiveAcceleration => diveAcceleration;
 
         public float JumpVelocity => Mathf.Sqrt(2f * Mathf.Abs(gravity) * jumpHeight);
     }
