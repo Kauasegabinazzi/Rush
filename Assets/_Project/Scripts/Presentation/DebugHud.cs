@@ -39,6 +39,7 @@ namespace Rush.Presentation
 
             string text = $"State      {player.StateName}\n" +
                 $"Landing    {player.LastLanding} ({player.LastImpactSpeed:0} m/s)\n" +
+                $"Air dash   {(player.HasAirDash ? "ready" : "used")}\n" +
                 $"FPS        {smoothedFps:0}\n" +
                 $"Speed      {player.Speed:0.0} m/s  ({player.Speed * 3.6f:0} km/h)\n" +
                 $"Vertical   {player.VerticalSpeed:0.0} m/s\n" +

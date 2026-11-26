@@ -16,10 +16,13 @@ namespace Rush.Movement
         private readonly CoyoteTimer coyote = new CoyoteTimer();
         private readonly InputBuffer jumpBuffer = new InputBuffer();
         private readonly InputBuffer diveBuffer = new InputBuffer();
+        private readonly InputBuffer dashBuffer = new InputBuffer();
+        private float dashCooldownTimer;
 
         private GroundedState groundedState;
         private AirState airState;
         private DiveState diveState;
+        private DashState dashState;
         private MovementState currentState;
 
         public float Speed => PlanarVelocity.magnitude;
@@ -30,6 +33,7 @@ namespace Rush.Movement
         public string StateName => currentState == null ? "-" : currentState.Name;
         public LandingQuality LastLanding { get; private set; } = LandingQuality.None;
         public float LastImpactSpeed { get; private set; }
+        public bool HasAirDash { get; internal set; } = true;
 
         internal MovementSettings Settings => settings;
         internal Vector3 PlanarVelocity { get; set; }
@@ -38,6 +42,7 @@ namespace Rush.Movement
         internal bool JumpHeld { get; private set; }
         internal bool DiveHeld { get; private set; }
         internal DiveState Dive => diveState;
+        internal DashState Dash => dashState;
         internal bool HasMoveInput => MoveDirection.sqrMagnitude > 0.0001f;
         internal GroundedState Ground => groundedState;
         internal AirState Air => airState;
@@ -53,6 +58,7 @@ namespace Rush.Movement
             groundedState = new GroundedState(this);
             airState = new AirState(this);
             diveState = new DiveState(this);
+            dashState = new DashState(this);
             ChangeState(airState);
         }
 
@@ -208,6 +214,22 @@ namespace Rush.Movement
             }
         }
 
+        internal bool TryDash()
+        {
+            if (!dashBuffer.HasPress(settings.JumpBufferTime) || dashCooldownTimer > 0f)
+                return false;
+
+            if (!IsGrounded && !HasAirDash)
+                return false;
+
+            if (!IsGrounded)
+                HasAirDash = false;
+
+            dashBuffer.Consume();
+            dashCooldownTimer = settings.DashCooldown;
+            return true;
+        }
+
         private void ReadInput(float dt)
         {
             MoveDirection = GetCameraRelativeInput();
@@ -215,6 +237,8 @@ namespace Rush.Movement
             DiveHeld = controls.Player.Dive.IsPressed();
             jumpBuffer.Tick(controls.Player.Jump.WasPressedThisFrame(), dt);
             diveBuffer.Tick(controls.Player.Dive.WasPressedThisFrame(), dt);
+            dashBuffer.Tick(controls.Player.Dash.WasPressedThisFrame(), dt);
+            dashCooldownTimer = Mathf.Max(0f, dashCooldownTimer - dt);
             coyote.Tick(controller.isGrounded, dt);
         }
 

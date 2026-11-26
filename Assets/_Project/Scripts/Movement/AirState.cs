@@ -14,6 +14,12 @@ namespace Rush.Movement
                 return;
             }
 
+            if (player.TryDash())
+            {
+                player.ChangeState(player.Dash);
+                return;
+            }
+
             player.ApplyRunning(dt);
 
             player.TryJump();

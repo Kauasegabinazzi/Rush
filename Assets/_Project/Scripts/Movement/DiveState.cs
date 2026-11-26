@@ -16,6 +16,12 @@ namespace Rush.Movement
 
         public override void Tick(float dt)
         {
+            if (player.TryDash())
+            {
+                player.ChangeState(player.Dash);
+                return;
+            }
+
             player.ApplyRunning(dt);
             player.ApplyDive(dt);
 

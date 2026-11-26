@@ -42,6 +42,12 @@ namespace Rush.Movement
         [SerializeField, Min(0)] private float hardLandingSpeed = 28f;
         [SerializeField, Range(0f, 1f)] private float hardLandingSpeedKeep = 0.6f;
 
+        [Header("Dash")]
+        [SerializeField, Min(0)] private float dashSpeed = 30f;
+        [SerializeField, Range(0.05f, 0.5f)] private float dashDuration = 0.18f;
+        [SerializeField, Min(0)] private float dashExitSpeed = 16f;
+        [SerializeField, Min(0)] private float dashCooldown = 0.4f;
+
         public float MaxSpeed => maxSpeed;
         public float Acceleration => acceleration;
         public float Deceleration => deceleration;
@@ -68,6 +74,11 @@ namespace Rush.Movement
         public float PerfectLandingBoost => perfectLandingBoost;
         public float HardLandingSpeed => hardLandingSpeed;
         public float HardLandingSpeedKeep => hardLandingSpeedKeep;
+
+        public float DashSpeed => dashSpeed;
+        public float DashDuration => dashDuration;
+        public float DashExitSpeed => dashExitSpeed;
+        public float DashCooldown => dashCooldown;
 
         public float JumpVelocity => Mathf.Sqrt(2f * Mathf.Abs(gravity) * jumpHeight);
     }

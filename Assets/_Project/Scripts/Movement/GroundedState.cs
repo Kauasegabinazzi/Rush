@@ -9,6 +9,7 @@ namespace Rush.Movement
         public override void Enter()
         {
             player.Land();
+            player.HasAirDash = true;
             player.IsJumping = false;
             player.VerticalSpeed = PlayerController.GroundStickSpeed;
         }
@@ -23,6 +24,12 @@ namespace Rush.Movement
             if (player.TryJump())
             {
                 player.ChangeState(player.Air);
+                return;
+            }
+
+            if (player.TryDash())
+            {
+                player.ChangeState(player.Dash);
                 return;
             }
 
