@@ -34,6 +34,8 @@ namespace Rush.Movement
         public LandingQuality LastLanding { get; private set; } = LandingQuality.None;
         public float LastImpactSpeed { get; private set; }
         public bool HasAirDash { get; internal set; } = true;
+        public event System.Action<string> StateChanged;
+        public event System.Action<LandingQuality> Landed;
 
         internal MovementSettings Settings => settings;
         internal Vector3 PlanarVelocity { get; set; }
@@ -95,6 +97,7 @@ namespace Rush.Movement
             currentState?.Exit();
             currentState = next;
             currentState.Enter();
+            StateChanged?.Invoke(currentState.Name);
         }
 
         internal void ApplyRunning(float dt)
@@ -212,6 +215,8 @@ namespace Rush.Movement
             {
                 LastLanding = LandingQuality.Normal;
             }
+
+            Landed?.Invoke(LastLanding);
         }
 
         internal bool TryDash()
