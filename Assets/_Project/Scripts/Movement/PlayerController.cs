@@ -17,7 +17,7 @@ namespace Rush.Movement
         private readonly InputBuffer jumpBuffer = new InputBuffer();
         private readonly InputBuffer diveBuffer = new InputBuffer();
         private readonly InputBuffer dashBuffer = new InputBuffer();
-        private float dashCooldownTimer;
+        private readonly DashMeter dashMeter = new DashMeter();
 
         private GroundedState groundedState;
         private AirState airState;
@@ -33,7 +33,7 @@ namespace Rush.Movement
         public string StateName => currentState == null ? "-" : currentState.Name;
         public LandingQuality LastLanding { get; private set; } = LandingQuality.None;
         public float LastImpactSpeed { get; private set; }
-        public bool HasAirDash { get; internal set; } = true;
+        public float DashCharge => dashMeter.Value;
         public event System.Action<string> StateChanged;
         public event System.Action<LandingQuality> Landed;
 
@@ -48,6 +48,7 @@ namespace Rush.Movement
         internal bool HasMoveInput => MoveDirection.sqrMagnitude > 0.0001f;
         internal GroundedState Ground => groundedState;
         internal AirState Air => airState;
+
 
         private void Awake()
         {
@@ -73,6 +74,8 @@ namespace Rush.Movement
             float dt = Time.deltaTime;
 
             ReadInput(dt);
+
+            UpdateDashMeter(dt);
 
             currentState.Tick(dt);
             RotateTowardMovement(dt);
@@ -205,11 +208,14 @@ namespace Rush.Movement
 
                 PlanarVelocity = direction * newSpeed;
                 LastLanding = LandingQuality.Perfect;
+
+                dashMeter.Fill(settings.DashPerfectFill);
             }
             else if (LastImpactSpeed > settings.HardLandingSpeed)
             {
                 PlanarVelocity *= settings.HardLandingSpeedKeep;
                 LastLanding = LandingQuality.Hard;
+                dashMeter.Drain(settings.DashHardLandingDrain);
             }
             else
             {
@@ -221,17 +227,13 @@ namespace Rush.Movement
 
         internal bool TryDash()
         {
-            if (!dashBuffer.HasPress(settings.JumpBufferTime) || dashCooldownTimer > 0f)
+            if (!dashBuffer.HasPress(settings.JumpBufferTime))
                 return false;
 
-            if (!IsGrounded && !HasAirDash)
+            if (!dashMeter.TrySpend())
                 return false;
-
-            if (!IsGrounded)
-                HasAirDash = false;
 
             dashBuffer.Consume();
-            dashCooldownTimer = settings.DashCooldown;
             return true;
         }
 
@@ -243,7 +245,6 @@ namespace Rush.Movement
             jumpBuffer.Tick(controls.Player.Jump.WasPressedThisFrame(), dt);
             diveBuffer.Tick(controls.Player.Dive.WasPressedThisFrame(), dt);
             dashBuffer.Tick(controls.Player.Dash.WasPressedThisFrame(), dt);
-            dashCooldownTimer = Mathf.Max(0f, dashCooldownTimer - dt);
             coyote.Tick(controller.isGrounded, dt);
         }
 
@@ -280,6 +281,17 @@ namespace Rush.Movement
 
             if (hit.point.y <= bottomSphereY)
                 GroundNormal = hit.normal;
+        }
+
+        private void UpdateDashMeter(float dt)
+        {
+            if (currentState == dashState)
+                return;
+
+            if (Speed >= settings.DashFillSpeed)
+                dashMeter.Fill(settings.DashFillPerSecond * dt);
+            else if (Speed < settings.DashSlowSpeed)
+                dashMeter.Drain(settings.DashDrainPerSecond * dt);
         }
     }
 }
