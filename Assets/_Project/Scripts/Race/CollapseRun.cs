@@ -1,6 +1,7 @@
 using UnityEngine;
 using Rush.Core;
 using Rush.Movement;
+using System.Collections.Generic;
 
 namespace Rush.Race
 {
@@ -21,6 +22,8 @@ namespace Rush.Race
         private RushControls controls;
         private Vector3 spawnPosition;
         private Quaternion spawnRotation;
+        private readonly List<CollapsePiece> pieces = new List<CollapsePiece>();
+        private int nextPiece;
 
         public float PathLength => path.Length;
         public float PlayerProgress { get; private set; }
@@ -58,6 +61,7 @@ namespace Rush.Race
                 return;
 
             wave.Tick(Time.deltaTime);
+            CollapsePiecesBehindWave();
             PlayerProgress = path.ProgressOf(player.transform.position);
 
             if (wave.HasCaught(PlayerProgress))
@@ -83,8 +87,21 @@ namespace Rush.Race
 
         private void Restart()
         {
+            foreach (CollapsePiece piece in pieces)
+                piece.ResetPiece();
+            nextPiece = 0;
+
             player.Respawn(spawnPosition, spawnRotation);
             StartRun();
+        }
+
+        private void CollapsePiecesBehindWave()
+        {
+            while (nextPiece < pieces.Count && pieces[nextPiece].Progress <= wave.Position)
+            {
+                pieces[nextPiece].Collapse();
+                nextPiece++;
+            }
         }
 
         private Vector3[] GetWaypointPositions()
@@ -114,6 +131,16 @@ namespace Rush.Race
                 Gizmos.color = Color.red;
                 Gizmos.DrawSphere(path.PointAt(wave.Position) + Vector3.up, 1f);
             }
+        }
+
+        private void Start()
+        {
+            pieces.AddRange(FindObjectsByType<CollapsePiece>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+
+            foreach (CollapsePiece piece in pieces)
+                piece.Progress = path.ProgressOf(piece.transform.position);
+
+            pieces.Sort((a, b) => a.Progress.CompareTo(b.Progress));
         }
     }
 }
