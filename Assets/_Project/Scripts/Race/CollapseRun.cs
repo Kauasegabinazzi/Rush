@@ -10,6 +10,7 @@ namespace Rush.Race
         [SerializeField] private PlayerController player;
         [SerializeField] private Transform[] waypoints;
         [SerializeField] private float killHeight = -10f;
+        [SerializeField, Min(0)] private float finishDistance = 1f;
 
         [Header("Wave")]
         [SerializeField] private float waveStartPosition = -15f;
@@ -24,6 +25,7 @@ namespace Rush.Race
         private Quaternion spawnRotation;
         private readonly List<CollapsePiece> pieces = new List<CollapsePiece>();
         private int nextPiece;
+        private string levelId;
 
         public float PathLength => path.Length;
         public float PlayerProgress { get; private set; }
@@ -34,6 +36,11 @@ namespace Rush.Race
         public RunEnd End { get; private set; }
         public bool IsOver => End != RunEnd.None;
 
+        public float RunTime { get; private set; }
+        public float MinGap { get; private set; }
+        public RunRecord Record { get; private set; }
+        public bool NewBestTime { get; private set; }
+
         private void Awake()
         {
             path = new TrackPath(GetWaypointPositions());
@@ -41,6 +48,9 @@ namespace Rush.Race
 
             spawnPosition = player.transform.position;
             spawnRotation = player.transform.rotation;
+
+            levelId = gameObject.scene.name;
+            Record = RecordStorage.Load(levelId);
 
             StartRun();
         }
@@ -64,7 +74,12 @@ namespace Rush.Race
             CollapsePiecesBehindWave();
             PlayerProgress = path.ProgressOf(player.transform.position);
 
-            if (wave.HasCaught(PlayerProgress))
+            RunTime += Time.deltaTime;
+            MinGap = Mathf.Min(MinGap, Gap);
+
+            if (PlayerProgress >= path.Length - finishDistance)
+                EndRun(RunEnd.Finished);
+            else if (wave.HasCaught(PlayerProgress))
                 EndRun(RunEnd.Caught);
 
             else if (player.transform.position.y < killHeight)
@@ -76,13 +91,23 @@ namespace Rush.Race
             wave = new CollapseWave(waveStartPosition, waveStartSpeed, waveAcceleration, waveMaxSpeed);
             PlayerProgress = path.ProgressOf(spawnPosition);
             End = RunEnd.None;
+            RunTime = 0f;
+            MinGap = Gap;
+            NewBestTime = false;
         }
 
         private void EndRun(RunEnd reason)
         {
             End = reason;
             player.Freeze();
-            Debug.Log($"Run over: {reason}");
+
+            if (reason == RunEnd.Finished)
+            {
+                NewBestTime = Record.Submit(RunTime, MinGap);
+                RecordStorage.Save(levelId, Record);
+            }
+
+            Debug.Log($"Run over: {reason} in {RunTime:0.00} s, closest call {MinGap:0.0} m");
         }
 
         private void Restart()
@@ -125,6 +150,10 @@ namespace Rush.Race
                 if (waypoints[i] != null && waypoints[i + 1] != null)
                     Gizmos.DrawLine(waypoints[i].position, waypoints[i + 1].position);
             }
+
+            Gizmos.color = Color.green;
+            if (waypoints[^1] != null)
+                Gizmos.DrawWireSphere(waypoints[^1].position + Vector3.up, 1.5f);
 
             if (Application.isPlaying && wave != null)
             {

@@ -52,7 +52,8 @@ namespace Rush.Presentation
                 "<size=12>F1 hides</size>";
 
             if (run != null)
-                text = $"Wave gap   {run.Gap:0.0} m{(run.IsOver ? $"  <color=#ff8f8f>{run.End}</color>" : "")}\n" +
+                text = $"Time       {run.RunTime:0.00} s  (best {(run.Record.hasRecord ? $"{run.Record.bestTime:0.00} s" : "-")})\n" +
+                       $"Wave gap   {run.Gap:0.0} m{(run.IsOver ? $"  <color=#ff8f8f>{run.End}</color>" : "")}\n" +
                        $"Progress   {run.PlayerProgress:0} / {run.PathLength:0} m  (wave {run.WaveSpeed:0.0} m/s)\n" +
                        text;
 
@@ -68,9 +69,17 @@ namespace Rush.Presentation
                     richText = true
                 };
 
-                string reason = run.End == Rush.Race.RunEnd.Caught ? "Caught by the collapse!" : "You fell!";
-                GUI.Label(new Rect(0, Screen.height * 0.35f, Screen.width, 120),
-                    $"{reason}\n<size=22>press R to restart</size>", messageStyle);
+                string message = run.End switch
+                {
+                    Rush.Race.RunEnd.Caught => "Caught by the collapse!",
+                    Rush.Race.RunEnd.Fell => "You fell!",
+                    _ => $"Escaped! {run.RunTime:0.00} s" +
+                         (run.NewBestTime ? "  <color=#ffd84a>NEW RECORD</color>" : "") +
+                         $"\n<size=26>closest call: {run.MinGap:0.0} m</size>"
+                };
+
+                GUI.Label(new Rect(0, Screen.height * 0.35f, Screen.width, 160),
+                    $"{message}\n<size=22>press R to restart</size>", messageStyle);
             }
 
         }
