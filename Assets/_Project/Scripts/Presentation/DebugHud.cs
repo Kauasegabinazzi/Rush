@@ -9,6 +9,7 @@ namespace Rush.Presentation
         [SerializeField] private PlayerController player;
         [SerializeField] private bool visible = true;
         [SerializeField, Min(8)] private int fontSize = 18;
+        [SerializeField] private Rush.Race.CollapseRun run;
 
         private float smoothedFps;
         private GUIStyle style;
@@ -47,6 +48,11 @@ namespace Rush.Presentation
                 $"Floor      {player.GroundAngle:0}°\n" +
                 $"Position   {player.transform.position.x:0.0}, {player.transform.position.y:0.0}, {player.transform.position.z:0.0}\n" +
                 "<size=12>F1 hides</size>";
+
+            if (run != null)
+                text = $"Wave gap   {run.Gap:0.0} m{(run.Caught ? "  <color=#ff8f8f>CAUGHT</color>" : "")}\n" +
+                       $"Progress   {run.PlayerProgress:0} / {run.PathLength:0} m  (wave {run.WaveSpeed:0.0} m/s)\n" +
+                       text;
 
             Vector2 size = style.CalcSize(new GUIContent(text));
             GUI.Box(new Rect(12, 12, size.x, size.y), text, style);
