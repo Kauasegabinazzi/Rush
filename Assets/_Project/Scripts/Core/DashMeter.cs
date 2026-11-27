@@ -9,6 +9,8 @@ namespace Rush.Core
 
         public void Drain(float amount) => Value = Clamp01(Value - amount);
 
+        public void Clear() => Value = 0f;
+
         public bool TrySpend()
         {
             if (!IsFull)

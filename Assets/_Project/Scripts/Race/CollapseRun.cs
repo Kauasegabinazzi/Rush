@@ -8,6 +8,7 @@ namespace Rush.Race
     {
         [SerializeField] private PlayerController player;
         [SerializeField] private Transform[] waypoints;
+        [SerializeField] private float killHeight = -10f;
 
         [Header("Wave")]
         [SerializeField] private float waveStartPosition = -15f;
@@ -17,6 +18,9 @@ namespace Rush.Race
 
         private TrackPath path;
         private CollapseWave wave;
+        private RushControls controls;
+        private Vector3 spawnPosition;
+        private Quaternion spawnRotation;
 
         public float PathLength => path.Length;
         public float PlayerProgress { get; private set; }
@@ -24,27 +28,63 @@ namespace Rush.Race
         public float WaveSpeed => wave.Speed;
 
         public float Gap => PlayerProgress - WaveProgress;
-        public bool Caught { get; private set; }
+        public RunEnd End { get; private set; }
+        public bool IsOver => End != RunEnd.None;
 
-        public void Awake()
+        private void Awake()
         {
             path = new TrackPath(GetWaypointPositions());
-            wave = new CollapseWave(waveStartPosition, waveStartSpeed, waveAcceleration, waveMaxSpeed);
+            controls = new RushControls();
+
+            spawnPosition = player.transform.position;
+            spawnRotation = player.transform.rotation;
+
+            StartRun();
         }
+
+        private void OnEnable() => controls.Player.Restart.Enable();
+        private void OnDisable() => controls.Player.Restart.Disable();
+        private void OnDestroy() => controls.Dispose();
 
         private void Update()
         {
-            if (Caught)
+            if (controls.Player.Restart.WasPressedThisFrame())
+            {
+                Restart();
+                return;
+            }
+
+            if (IsOver)
                 return;
 
             wave.Tick(Time.deltaTime);
             PlayerProgress = path.ProgressOf(player.transform.position);
 
             if (wave.HasCaught(PlayerProgress))
-            {
-                Caught = true;
-                Debug.Log("Caught by the collapse!");
-            }
+                EndRun(RunEnd.Caught);
+
+            else if (player.transform.position.y < killHeight)
+                EndRun(RunEnd.Fell);
+        }
+
+        private void StartRun()
+        {
+            wave = new CollapseWave(waveStartPosition, waveStartSpeed, waveAcceleration, waveMaxSpeed);
+            PlayerProgress = path.ProgressOf(spawnPosition);
+            End = RunEnd.None;
+        }
+
+        private void EndRun(RunEnd reason)
+        {
+            End = reason;
+            player.Freeze();
+            Debug.Log($"Run over: {reason}");
+        }
+
+        private void Restart()
+        {
+            player.Respawn(spawnPosition, spawnRotation);
+            StartRun();
         }
 
         private Vector3[] GetWaypointPositions()

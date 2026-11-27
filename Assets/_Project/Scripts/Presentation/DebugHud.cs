@@ -13,6 +13,8 @@ namespace Rush.Presentation
 
         private float smoothedFps;
         private GUIStyle style;
+        private GUIStyle messageStyle;
+
 
         private void Update()
         {
@@ -50,12 +52,26 @@ namespace Rush.Presentation
                 "<size=12>F1 hides</size>";
 
             if (run != null)
-                text = $"Wave gap   {run.Gap:0.0} m{(run.Caught ? "  <color=#ff8f8f>CAUGHT</color>" : "")}\n" +
+                text = $"Wave gap   {run.Gap:0.0} m{(run.IsOver ? $"  <color=#ff8f8f>{run.End}</color>" : "")}\n" +
                        $"Progress   {run.PlayerProgress:0} / {run.PathLength:0} m  (wave {run.WaveSpeed:0.0} m/s)\n" +
                        text;
 
             Vector2 size = style.CalcSize(new GUIContent(text));
             GUI.Box(new Rect(12, 12, size.x, size.y), text, style);
+
+            if (run != null && run.IsOver)
+            {
+                messageStyle ??= new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 40,
+                    alignment = TextAnchor.MiddleCenter,
+                    richText = true
+                };
+
+                string reason = run.End == Rush.Race.RunEnd.Caught ? "Caught by the collapse!" : "You fell!";
+                GUI.Label(new Rect(0, Screen.height * 0.35f, Screen.width, 120),
+                    $"{reason}\n<size=22>press R to restart</size>", messageStyle);
+            }
 
         }
     }

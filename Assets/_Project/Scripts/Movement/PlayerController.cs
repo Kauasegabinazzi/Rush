@@ -293,5 +293,27 @@ namespace Rush.Movement
             else if (Speed < settings.DashSlowSpeed)
                 dashMeter.Drain(settings.DashDrainPerSecond * dt);
         }
+
+        public void Freeze()
+        {
+            PlanarVelocity = Vector3.zero;
+            VerticalSpeed = 0f;
+            enabled = false;
+        }
+
+        public void Respawn(Vector3 position, Quaternion rotation)
+        {
+            controller.enabled = false;
+            transform.SetPositionAndRotation(position, rotation);
+            controller.enabled = true;
+
+            PlanarVelocity = Vector3.zero;
+            VerticalSpeed = 0f;
+            IsJumping = false;
+            dashMeter.Clear();
+
+            enabled = true;
+            ChangeState(airState);
+        }
     }
 }

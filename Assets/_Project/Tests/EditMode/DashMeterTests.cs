@@ -69,5 +69,16 @@ namespace Rush.Tests
             Assert.AreEqual(0f, meter.Value);
             Assert.IsFalse(meter.TrySpend());
         }
+
+        [Test]
+        public void Clear_EmptiesTheMeter()
+        {
+            var meter = new DashMeter();
+            meter.Fill(0.8f);
+
+            meter.Clear();
+
+            Assert.AreEqual(0f, meter.Value);
+        }
     }
 }

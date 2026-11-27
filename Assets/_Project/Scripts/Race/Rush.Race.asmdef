@@ -1,7 +1,7 @@
 {
   "name": "Rush.Race",
   "rootNamespace": "Rush.Race",
-  "references": ["Rush.Core", "Rush.Movement"],
+  "references": ["Rush.Core", "Rush.Movement", "Unity.InputSystem"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
