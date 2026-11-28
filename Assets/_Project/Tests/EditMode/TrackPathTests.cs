@@ -9,7 +9,6 @@ namespace Rush.Tests
     {
         private TrackPath path;
 
-        // C#: [SetUp] runs before EACH test, so every test gets a fresh path.
         [SetUp]
         public void CreatePath()
         {

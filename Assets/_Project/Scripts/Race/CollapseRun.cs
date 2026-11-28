@@ -37,6 +37,7 @@ namespace Rush.Race
         public bool IsOver => End != RunEnd.None;
 
         public float RunTime { get; private set; }
+        public string LevelId => levelId;
         public float MinGap { get; private set; }
         public RunRecord Record { get; private set; }
         public bool NewBestTime { get; private set; }

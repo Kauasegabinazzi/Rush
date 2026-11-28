@@ -8,7 +8,6 @@ namespace Rush.Tests
     {
         private GhostRecording recording;
 
-        // Game: 3 samples: start, 10 m along X (turning 350° → 10°), then 10 m along Z.
         [SetUp]
         public void CreateRecording()
         {
@@ -58,7 +57,6 @@ namespace Rush.Tests
         {
             GhostSample s = GhostInterpolation.Evaluate(recording, 0.5f);
 
-            // Game: halfway between 350° and 10° is 0° (= 360°), never 180°.
             float wrapped = (s.yaw % 360f + 360f) % 360f;
             Assert.AreEqual(0f, wrapped, 0.001f);
         }
@@ -70,7 +68,6 @@ namespace Rush.Tests
             for (int i = 0; i < 3000; i++)
                 longRecording.Add(new GhostSample { time = i * 0.02f });
 
-            // Game: 1.234 s lies between sample 61 (1.22 s) and sample 62 (1.24 s).
             Assert.AreEqual(61, GhostInterpolation.FindSegment(longRecording.samples, 1.234f));
         }
     }

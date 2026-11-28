@@ -19,9 +19,10 @@ namespace Rush.Replay
         public bool IsRecording { get; private set; }
         public GhostRecording LastRecording { get; private set; }
 
+        public GhostRecording BestRecording { get; private set; }
+
         private void Awake()
         {
-            // Game: the Animator lives on the model (PicoChan), a child of the player.
             if (animator == null && target != null)
                 animator = target.GetComponentInChildren<Animator>();
         }
@@ -38,7 +39,11 @@ namespace Rush.Replay
             run.RunEnded -= HandleRunEnded;
         }
 
-        private void Start() => Begin();
+        private void Start()
+        {
+            BestRecording = GhostStorage.Load(run.LevelId);
+            Begin();
+        }
 
         private void Update()
         {
@@ -67,6 +72,13 @@ namespace Rush.Replay
             IsRecording = false;
             LastRecording = current;
 
+            if(reason == RunEnd.Finished && (run.NewBestTime || BestRecording == null))
+            {
+                BestRecording = current;
+                GhostStorage.Save(run.LevelId, current);
+                Debug.Log($"Ghost saved: {current.Count} samples");
+            }
+
             Debug.Log($"Ghost recorded: {current.Count} samples, {current.Duration:0.00} s ({reason})");
         }
 
@@ -88,21 +100,19 @@ namespace Rush.Replay
 
         private void OnDrawGizmos()
         {
-            if (LastRecording == null || LastRecording.Count < 2)
-                return;
-
-            Gizmos.color = Color.yellow;
-            for (int i = 1; i < LastRecording.Count; i++)
+            if (LastRecording != null && LastRecording.Count >= 2)
             {
-                GhostSample a = LastRecording.samples[i - 1];
-                GhostSample b = LastRecording.samples[i];
-                Gizmos.DrawLine(new Vector3(a.x, a.y, a.z), new Vector3(b.x, b.y, b.z));
+                Gizmos.color = Color.yellow;
+                for (int i = 1; i < LastRecording.Count; i++)
+                {
+                    GhostSample a = LastRecording.samples[i - 1];
+                    GhostSample b = LastRecording.samples[i];
+                    Gizmos.DrawLine(new Vector3(a.x, a.y, a.z), new Vector3(b.x, b.y, b.z));
+                }
             }
-
-            if(Application.isPlaying && LastRecording.Duration > 0f)
+            if (Application.isPlaying && BestRecording != null)
             {
-                float loopTime = Time.time % LastRecording.Duration;
-                GhostSample s = GhostInterpolation.Evaluate(LastRecording, loopTime);
+                GhostSample s = GhostInterpolation.Evaluate(BestRecording, run.RunTime);
 
                 Gizmos.color = Color.magenta;
                 Gizmos.DrawSphere(new Vector3(s.x, s.y + 1f, s.z), 0.5f);
