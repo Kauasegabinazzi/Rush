@@ -40,6 +40,8 @@ namespace Rush.Race
         public float MinGap { get; private set; }
         public RunRecord Record { get; private set; }
         public bool NewBestTime { get; private set; }
+        public event System.Action RunStarted;
+        public event System.Action<RunEnd> RunEnded;
 
         private void Awake()
         {
@@ -94,6 +96,7 @@ namespace Rush.Race
             RunTime = 0f;
             MinGap = Gap;
             NewBestTime = false;
+            RunStarted?.Invoke();
         }
 
         private void EndRun(RunEnd reason)
@@ -108,6 +111,8 @@ namespace Rush.Race
             }
 
             Debug.Log($"Run over: {reason} in {RunTime:0.00} s, closest call {MinGap:0.0} m");
+
+            RunEnded?.Invoke(reason);
         }
 
         private void Restart()
