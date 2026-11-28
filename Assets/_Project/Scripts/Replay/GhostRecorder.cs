@@ -98,6 +98,15 @@ namespace Rush.Replay
                 GhostSample b = LastRecording.samples[i];
                 Gizmos.DrawLine(new Vector3(a.x, a.y, a.z), new Vector3(b.x, b.y, b.z));
             }
+
+            if(Application.isPlaying && LastRecording.Duration > 0f)
+            {
+                float loopTime = Time.time % LastRecording.Duration;
+                GhostSample s = GhostInterpolation.Evaluate(LastRecording, loopTime);
+
+                Gizmos.color = Color.magenta;
+                Gizmos.DrawSphere(new Vector3(s.x, s.y + 1f, s.z), 0.5f);
+            }
         }
     }
 }
