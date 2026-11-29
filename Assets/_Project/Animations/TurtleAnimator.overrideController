@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: TurtleAnimator
+  m_Controller: {fileID: 9100000, guid: 4437ea509acbbe94b928a975f75e3a2b, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7994627924475153551, guid: d33b0ef9c8469264f96b8e2a48110cf5, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 1f583387dcc14604b6836cea4b8d68d0, type: 3}
+  - m_OriginalClip: {fileID: -8815886378510225334, guid: d33b0ef9c8469264f96b8e2a48110cf5, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 60dd7ef4512a4404896e945d3004f2b6, type: 3}
+  - m_OriginalClip: {fileID: -1862932125039169580, guid: d33b0ef9c8469264f96b8e2a48110cf5, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 65b444fa8fd14c1c9fd5a23ee91ccb72, type: 3}
+  - m_OriginalClip: {fileID: 3031411921458128146, guid: d33b0ef9c8469264f96b8e2a48110cf5, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: e80217b862954c6fb42b39ddd149cf64, type: 3}
+  - m_OriginalClip: {fileID: 4832780573735333345, guid: d33b0ef9c8469264f96b8e2a48110cf5, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: ee7bb9ee4f2544619d907133f41c9fc1, type: 3}
+  - m_OriginalClip: {fileID: -3659967873887649963, guid: d33b0ef9c8469264f96b8e2a48110cf5, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 65b444fa8fd14c1c9fd5a23ee91ccb72, type: 3}
+  - m_OriginalClip: {fileID: -4950333804767787469, guid: d33b0ef9c8469264f96b8e2a48110cf5, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 60dd7ef4512a4404896e945d3004f2b6, type: 3}
+  - m_OriginalClip: {fileID: -7003542030617561338, guid: d33b0ef9c8469264f96b8e2a48110cf5, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 70329e6db728412fb2a6e0371aaaa001, type: 3}
