@@ -20,7 +20,7 @@ namespace Rush.Race
             var points = new List<Vector3>();
             TrackLayout.Build(segments, chunkLength, thickness, overlap, pieces, points);
 
-            Transform piecesRoot = CreateChild("Pieces");
+            Transform piecesRoot = GetOrCreateChild("Pieces");
             for(int i = 0; i < pieces.Count; i++)
             {
                 GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -38,7 +38,7 @@ namespace Rush.Race
                 box.AddComponent<CollapsePiece>();
             }
 
-            Transform wayPointsRoot = CreateChild("Waypoints");
+            Transform wayPointsRoot = GetOrCreateChild("Waypoints");
             for(int i = 0; i < points.Count; i++)
             {
                 var waypoint = new GameObject($"WP_{i:00}");
@@ -52,14 +52,27 @@ namespace Rush.Race
         [ContextMenu("Clear Track")]
         private void ClearTrack()
         {
-            for (int i = transform.childCount - 1; i >= 0; i--)
-                DestroyImmediate(transform.GetChild(i).gameObject);
+            ClearChildren(transform.Find("Pieces"));
+            ClearChildren(transform.Find("Waypoints"));
 
             MarkSceneDirty();
         }
 
-        private Transform CreateChild(string childName)
+        private static void ClearChildren(Transform parent)
         {
+            if (parent == null)
+                return;
+
+            for (int i = parent.childCount - 1; i >= 0; i--)
+                DestroyImmediate(parent.GetChild(i).gameObject);
+        }
+
+        private Transform GetOrCreateChild(string childName)
+        {
+            Transform existing = transform.Find(childName);
+            if (existing != null)
+                return existing;
+
             var child = new GameObject(childName);
             child.transform.SetParent(transform, false);
             return child.transform;
