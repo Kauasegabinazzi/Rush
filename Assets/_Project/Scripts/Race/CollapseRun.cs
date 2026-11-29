@@ -9,6 +9,7 @@ namespace Rush.Race
     {
         [SerializeField] private PlayerController player;
         [SerializeField] private Transform[] waypoints;
+        [SerializeField] private Transform waypointsRoot;
         [SerializeField] private float killHeight = -10f;
         [SerializeField, Min(0)] private float finishDistance = 1f;
 
@@ -137,29 +138,32 @@ namespace Rush.Race
 
         private Vector3[] GetWaypointPositions()
         {
-            var positions = new Vector3[waypoints.Length];
-
-            for (int i = 0; i < waypoints.Length; i++)
-                positions[i] = waypoints[i].position;
+            Transform[] points = GetWaypoints();
+            var positions = new Vector3[points.Length];
+            for (int i = 0; i < points.Length; i++)
+            {
+                positions[i] = points[i].position;
+            }
 
             return positions;
         }
 
         private void OnDrawGizmos()
         {
-            if (waypoints == null || waypoints.Length < 2)
+            Transform[] points = GetWaypoints();
+            if (points == null || points.Length < 2)
                 return;
 
             Gizmos.color = Color.cyan;
-            for (int i = 0; i < waypoints.Length - 1; i++)
+            for (int i = 0; i < points.Length - 1; i++)
             {
-                if (waypoints[i] != null && waypoints[i + 1] != null)
-                    Gizmos.DrawLine(waypoints[i].position, waypoints[i + 1].position);
+                if (points[i] != null && points[i + 1] != null)
+                    Gizmos.DrawLine(points[i].position, points[i + 1].position);
             }
 
             Gizmos.color = Color.green;
-            if (waypoints[^1] != null)
-                Gizmos.DrawWireSphere(waypoints[^1].position + Vector3.up, 1.5f);
+            if (points[^1] != null)
+                Gizmos.DrawWireSphere(points[^1].position + Vector3.up, 1.5f);
 
             if (Application.isPlaying && wave != null)
             {
@@ -170,12 +174,25 @@ namespace Rush.Race
 
         private void Start()
         {
-            pieces.AddRange(FindObjectsByType<CollapsePiece>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+            pieces.AddRange(FindObjectsByType<CollapsePiece>(FindObjectsInactive.Include));
 
             foreach (CollapsePiece piece in pieces)
                 piece.Progress = path.ProgressOf(piece.transform.position);
 
             pieces.Sort((a, b) => a.Progress.CompareTo(b.Progress));
+        }
+
+        private Transform[] GetWaypoints()
+        {
+            if (waypointsRoot == null)
+                return waypoints;
+
+            var children = new Transform[waypointsRoot.childCount];
+
+            for (int i = 0; i < children.Length; i++)
+                children[i] = waypointsRoot.GetChild(i);
+
+            return children;
         }
     }
 }
