@@ -28240,6 +28240,7 @@ GameObject:
   - component: {fileID: 1494629571}
   - component: {fileID: 1494629572}
   - component: {fileID: 1494629573}
+  - component: {fileID: 1494629574}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -28462,6 +28463,28 @@ MonoBehaviour:
   perfectShake: 0.3
   hardShake: 0.8
   caughtShake: 1.5
+--- !u!114 &1494629574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1494629564}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2314a4105f86364399051e52c5895c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Rush.Presentation::Rush.Presentation.ShellMotion
+  player: {fileID: 0}
+  model: {fileID: 1744760501}
+  spinSpeed: 1440
+  spinReturnTime: 0.15
+  jumpStretch: 0.35
+  maxLandSquash: 0.45
+  fullSquashImpact: 30
+  minJumpUpSpeed: 6
+  springStiffness: 300
+  springDamping: 12
 --- !u!1 &1512268054
 GameObject:
   m_ObjectHideFlags: 0
