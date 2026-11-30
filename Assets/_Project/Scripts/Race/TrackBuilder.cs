@@ -10,6 +10,7 @@ namespace Rush.Race
         [SerializeField, Min(0.1f)] private float thickness = 1f;
         [SerializeField, Min(0f)] private float overlap = 0.3f;
         [SerializeField] private Material material;
+        [SerializeField] private bool buildPieces = true;
 
         [ContextMenu("Build Track")]
         private void BuildTrack()
@@ -20,26 +21,29 @@ namespace Rush.Race
             var points = new List<Vector3>();
             TrackLayout.Build(segments, chunkLength, thickness, overlap, pieces, points);
 
-            Transform piecesRoot = GetOrCreateChild("Pieces");
-            for(int i = 0; i < pieces.Count; i++)
+            if (buildPieces)
             {
-                GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                box.name = $"Piece_{i:000}";
-                box.transform.SetParent(piecesRoot, false);
-                box.transform.localPosition = pieces[i].Center;
-                box.transform.localRotation = pieces[i].Rotation;
-                box.transform.localScale = pieces[i].Size;
-
-                if(material != null)
+                Transform piecesRoot = GetOrCreateChild("Pieces");
+                for (int i = 0; i < pieces.Count; i++)
                 {
-                    box.GetComponent<MeshRenderer>().sharedMaterial = material;
-                }
+                    GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    box.name = $"Piece_{i:000}";
+                    box.transform.SetParent(piecesRoot, false);
+                    box.transform.localPosition = pieces[i].Center;
+                    box.transform.localRotation = pieces[i].Rotation;
+                    box.transform.localScale = pieces[i].Size;
 
-                box.AddComponent<CollapsePiece>();
+                    if (material != null)
+                    {
+                        box.GetComponent<MeshRenderer>().sharedMaterial = material;
+                    }
+
+                    box.AddComponent<CollapsePiece>();
+                }
             }
 
             Transform wayPointsRoot = GetOrCreateChild("Waypoints");
-            for(int i = 0; i < points.Count; i++)
+            for (int i = 0; i < points.Count; i++)
             {
                 var waypoint = new GameObject($"WP_{i:00}");
                 waypoint.transform.SetParent(wayPointsRoot, false);
@@ -80,12 +84,12 @@ namespace Rush.Race
 
         private void MarkSceneDirty()
         {
-            #if UNITY_EDITOR
+#if UNITY_EDITOR
 
             if (!Application.isPlaying)
                 UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
 
-            #endif
+#endif
         }
     }
 }

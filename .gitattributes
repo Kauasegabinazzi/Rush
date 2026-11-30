@@ -169,3 +169,6 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# Terrain data is binary and changes on every rebuild
+*Terrain.asset          filter=lfs diff=lfs merge=lfs -text
