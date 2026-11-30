@@ -12,6 +12,8 @@ namespace Rush.Presentation
 
         public bool IsPaused { get; private set; }
 
+        private bool cursorWasLocked;
+
         private void OnEnable() => run.RunStarted += HandleRunStarted;
         private void OnDisable() => run.RunStarted -= HandleRunStarted;
 
@@ -33,6 +35,9 @@ namespace Rush.Presentation
             if (keyboard == null)
                 return;
 
+            if (Application.platform == RuntimePlatform.WebGLPlayer && CheckBrowserUnlock())
+                return;
+
             if (keyboard.escapeKey.wasPressedThisFrame && !run.IsOver)
                 SetPaused(!IsPaused);
 
@@ -41,6 +46,18 @@ namespace Rush.Presentation
         }
 
         private void HandleRunStarted() => SetPaused(false);
+
+        private bool CheckBrowserUnlock()
+        {
+            bool locked = Cursor.lockState == CursorLockMode.Locked;
+            bool releasedByBrowser = cursorWasLocked && !locked && !IsPaused && !run.IsOver;
+            cursorWasLocked = locked;
+
+            if (releasedByBrowser)
+                SetPaused(true);
+
+            return releasedByBrowser;
+        }
 
         private void SetPaused(bool paused)
         {
