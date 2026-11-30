@@ -9697,10 +9697,10 @@ MonoBehaviour:
   waypointsRoot: {fileID: 724167784}
   killHeight: -22.500832
   finishDistance: 1
-  waveStartPosition: -12
-  waveStartSpeed: 9
+  waveStartPosition: -40
+  waveStartSpeed: 3
   waveAcceleration: 0.6
-  waveMaxSpeed: 16
+  waveMaxSpeed: 8
 --- !u!4 &905862684
 Transform:
   m_ObjectHideFlags: 0
