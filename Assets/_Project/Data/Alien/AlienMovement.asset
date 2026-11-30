@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 902d36c6783c9ba48bda48e5a248fc6c, type: 3}
+  m_Name: AlienMovement
+  m_EditorClassIdentifier: Rush.Movement::Rush.Movement.MovementSettings
+  maxSpeed: 12
+  acceleration: 60
+  deceleration: 50
+  turnSpeed: 720
+  jumpHeight: 3
+  gravity: -14
+  fallGravityMultiplier: 1.3
+  jumpCutMultiplier: 0.5
+  coyoteTime: 0.1
+  jumpBufferTime: 0.15
+  slopeGravityMultiplier: 1
+  overspeedDrag: 4
+  overspeedTurnSpeed: 180
+  maxSlopeSpeed: 40
+  snapDistance: 0.6
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  diveSpeed: 45
+  diveAcceleration: 150
+  perfectLandingWindow: 0.2
+  perfectLandingBoost: 5
+  hardLandingSpeed: 28
+  hardLandingSpeedKeep: 0.6
+  dashSpeed: 30
+  dashDuration: 0.18
+  dashExitSpeed: 16
+  dashFillSpeed: 11.5
+  dashFillPerSecond: 0.17
+  dashPerfectFill: 0.34
+  dashSlowSpeed: 6
+  dashDrainPerSecond: 0.1
+  dashHardLandingDrain: 0.34

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7bdec4b13d00404eb3861faf8af06c5, type: 3}
+  m_Name: MeadowLevelSettings
+  m_EditorClassIdentifier: Rush.Editor::Rush.EditorTools.MeadowLevelSettings
+  moundCount: 24
+  moundRadiusMin: 18
+  moundRadiusMax: 30
+  moundHeightMin: 3
+  moundHeightMax: 6
+  moundSideOffset: 21.3
+  fieldMoundCount: 30
+  fieldMoundSpread: 60
+  moundMaxSteepness: 0.35
+  moundSeed: 77
+  laneHalfWidth: 28
+  laneBlend: 60
+  rollingHeight: 1.5
+  rollingScale: 0.03
+  hillHeight: 25
+  hillScale: 0.009
+  terrainSeed: 21
