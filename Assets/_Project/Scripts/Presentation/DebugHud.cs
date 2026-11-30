@@ -10,6 +10,7 @@ namespace Rush.Presentation
         [SerializeField] private bool visible = true;
         [SerializeField, Min(8)] private int fontSize = 18;
         [SerializeField] private Rush.Race.CollapseRun run;
+        [SerializeField] private Rush.Race.LevelFlow flow;
 
         private float smoothedFps;
         private GUIStyle style;
@@ -78,8 +79,10 @@ namespace Rush.Presentation
                          $"\n<size=26>closest call: {run.MinGap:0.0} m</size>"
                 };
 
+                string hint = run.End == Rush.Race.RunEnd.Finished && flow != null && flow.CanContinue ? (flow.IsLastLevel ? "Space: back to the title   ·   R: try again" : "Space: next level   ·   R: try again") : "press R to restart";
+
                 GUI.Label(new Rect(0, Screen.height * 0.35f, Screen.width, 160),
-                    $"{message}\n<size=22>press R to restart</size>", messageStyle);
+                    $"{message}\n<size=22>{hint}</size>", messageStyle);
             }
 
         }

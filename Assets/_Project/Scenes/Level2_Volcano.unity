@@ -2101,6 +2101,7 @@ MonoBehaviour:
   visible: 1
   fontSize: 18
   run: {fileID: 905862683}
+  flow: {fileID: 2029181259}
 --- !u!4 &166358741
 Transform:
   m_ObjectHideFlags: 0
@@ -4016,7 +4017,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0.1849413, y: -0.0000000272533, z: 0.000000005128734, w: 0.9827496}
-  m_LocalPosition: {x: 0, y: 5.1049404, z: -3.6760187}
+  m_LocalPosition: {x: 0, y: 3.2413182, z: -3.6760187}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -28762,7 +28763,7 @@ Transform:
   m_GameObject: {fileID: 1743869662}
   serializedVersion: 2
   m_LocalRotation: {x: 0.1849413, y: -0.000000027253298, z: 0.0000000051287334, w: 0.9827496}
-  m_LocalPosition: {x: 0, y: 5.1049404, z: -3.6760187}
+  m_LocalPosition: {x: 0, y: 3.2413182, z: -3.6760187}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -31733,6 +31734,51 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2786879827713971598, guid: 2683597c7e3ae2943b66dfba70023eff, type: 3}
   m_PrefabInstance: {fileID: 2026450255}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2029181258
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2029181260}
+  - component: {fileID: 2029181259}
+  m_Layer: 0
+  m_Name: LevelFlow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2029181259
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2029181258}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00ad0121242eec64eb18cbacd4942a71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Rush.Race::Rush.Race.LevelFlow
+  run: {fileID: 905862683}
+--- !u!4 &2029181260
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2029181258}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7.67898, y: 7.08033, z: 184.55307}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2029539581
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -32923,3 +32969,4 @@ SceneRoots:
   - {fileID: 1763485623}
   - {fileID: 1041213035}
   - {fileID: 1744299853}
+  - {fileID: 2029181260}
