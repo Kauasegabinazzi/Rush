@@ -45,7 +45,7 @@ namespace Rush.EditorTools
         [MenuItem("Rush/Levels/Build Level 1 - Meadow")]
         public static void Build()
         {
-            if (!File.Exists(SourceScene))
+            if (!File.Exists(TargetScene) && !File.Exists(SourceScene))
             {
                 EditorUtility.DisplayDialog("Meadow builder", $"Scene not found: {SourceScene}", "OK");
                 return;
