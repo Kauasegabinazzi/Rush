@@ -12,12 +12,22 @@ namespace Rush.EditorTools
     public static class AudioSetup
     {
         private const string SfxFolder = "Assets/_Project/Audio/SFX";
+        private const string MusicFolder = "Assets/_Project/Audio/Music";
+        private const string TitleScene = "Assets/_Project/Scenes/TitleScreen.unity";
+        private const string TitleMusic = "Music_Title_ShineBlitz.ogg";
 
         private static readonly string[] Levels =
         {
             "Assets/_Project/Scenes/Level1_Meadow.unity",
             "Assets/_Project/Scenes/Level2_Volcano.unity",
             "Assets/_Project/Scenes/Level3_Alien.unity",
+        };
+
+        private static readonly string[] LevelMusic =
+        {
+            "Music_Meadow_FreeFall.mp3",
+            "Music_Volcano_ActionLoop.wav",
+            "Music_Alien_AmusementParkStage.mp3",
         };
 
         [MenuItem("Rush/Levels/Add Audio To All Levels")]
@@ -27,13 +37,13 @@ namespace Rush.EditorTools
                 return;
 
             int done = 0;
-            foreach (string level in Levels)
+            for (int i = 0; i < Levels.Length; i++)
             {
-                if (!File.Exists(level))
+                if (!File.Exists(Levels[i]))
                     continue;
 
-                var scene = EditorSceneManager.OpenScene(level, OpenSceneMode.Single);
-                if (AddToOpenScene())
+                var scene = EditorSceneManager.OpenScene(Levels[i], OpenSceneMode.Single);
+                if (AddToOpenScene(Music(LevelMusic[i])))
                 {
                     EditorSceneManager.MarkSceneDirty(scene);
                     EditorSceneManager.SaveScene(scene);
@@ -41,21 +51,41 @@ namespace Rush.EditorTools
                 }
             }
 
-            Debug.Log($"Audio setup: added audio to {done} level(s).");
+            if (File.Exists(TitleScene))
+            {
+                var title = EditorSceneManager.OpenScene(TitleScene, OpenSceneMode.Single);
+                AddTitleMusic();
+                EditorSceneManager.MarkSceneDirty(title);
+                EditorSceneManager.SaveScene(title);
+            }
+
+            Debug.Log($"Audio setup: added audio to {done} level(s) and the title screen.");
         }
 
         [MenuItem("Rush/Levels/Add Audio To Current Scene")]
         public static void AddToCurrentScene()
         {
-            if (AddToOpenScene())
+            var scene = EditorSceneManager.GetActiveScene();
+            int index = System.Array.IndexOf(Levels, scene.path);
+            AudioClip music = index >= 0 ? Music(LevelMusic[index]) : null;
+            if (AddToOpenScene(music))
             {
-                var scene = EditorSceneManager.GetActiveScene();
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }
         }
 
-        private static bool AddToOpenScene()
+        private static void AddTitleMusic()
+        {
+            GameObject existing = GameObject.Find("Music");
+            if (existing != null)
+                Object.DestroyImmediate(existing);
+
+            var root = new GameObject("Music");
+            CreateSource(root.transform, "Track", Music(TitleMusic), true, 0.5f);
+        }
+
+        private static bool AddToOpenScene(AudioClip music)
         {
             var player = Object.FindAnyObjectByType<PlayerController>();
             var run = Object.FindAnyObjectByType<CollapseRun>();
@@ -66,7 +96,7 @@ namespace Rush.EditorTools
             }
 
             BuildPlayerAudio(player);
-            BuildRunAudio(run);
+            BuildRunAudio(run, music);
             return true;
         }
 
@@ -95,7 +125,7 @@ namespace Rush.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void BuildRunAudio(CollapseRun run)
+        private static void BuildRunAudio(CollapseRun run, AudioClip musicClip)
         {
             GameObject existing = GameObject.Find("RunAudio");
             if (existing != null)
@@ -105,7 +135,7 @@ namespace Rush.EditorTools
 
             AudioSource stingers = CreateSource(root.transform, "Stingers", null, false, 1f);
             AudioSource goo = CreateSource(root.transform, "GooLoop", Clip("Loops/slime_001"), true, 0f);
-            AudioSource music = CreateSource(root.transform, "Music", null, true, 0.5f);
+            AudioSource music = CreateSource(root.transform, "Music", musicClip, true, 0.5f);
 
             var so = new SerializedObject(root.AddComponent<RunAudio>());
             so.FindProperty("run").objectReferenceValue = run;
@@ -139,6 +169,24 @@ namespace Rush.EditorTools
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
             if (clip == null)
                 Debug.LogWarning($"Audio setup: missing clip {path}");
+            return clip;
+        }
+
+        private static AudioClip Music(string file)
+        {
+            string path = $"{MusicFolder}/{file}";
+            if (AssetImporter.GetAtPath(path) is AudioImporter importer &&
+                importer.defaultSampleSettings.loadType != AudioClipLoadType.Streaming)
+            {
+                AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+                settings.loadType = AudioClipLoadType.Streaming;
+                importer.defaultSampleSettings = settings;
+                importer.SaveAndReimport();
+            }
+
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            if (clip == null)
+                Debug.LogWarning($"Audio setup: missing music {path}");
             return clip;
         }
 
