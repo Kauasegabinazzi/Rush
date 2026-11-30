@@ -68,6 +68,14 @@ namespace Rush.EditorTools
 
         public static Transform BuildCourse((float length, float slope, float turn)[] course)
         {
+            var withWidth = new List<(float length, float slope, float turn, float width)>();
+            foreach (var stretch in course)
+                withWidth.Add((stretch.length, stretch.slope, stretch.turn, 8f));
+            return BuildCourse(withWidth);
+        }
+
+        public static Transform BuildCourse(List<(float length, float slope, float turn, float width)> course)
+        {
             var builder = Object.FindAnyObjectByType<TrackBuilder>();
             var so = new SerializedObject(builder);
             so.FindProperty("buildPieces").boolValue = false;
@@ -82,7 +90,7 @@ namespace Rush.EditorTools
                 element.FindPropertyRelative("slope").floatValue = stretch.slope;
                 element.FindPropertyRelative("turn").floatValue = stretch.turn;
                 element.FindPropertyRelative("gapBefore").floatValue = 0f;
-                element.FindPropertyRelative("width").floatValue = 8f;
+                element.FindPropertyRelative("width").floatValue = stretch.width;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -106,6 +114,11 @@ namespace Rush.EditorTools
 
         public static Terrain PrepareTerrain(List<Vector3> path, LevelSettings settings, string terrainAsset)
         {
+            return PrepareTerrain(path, settings.worldMargin, terrainAsset);
+        }
+
+        public static Terrain PrepareTerrain(List<Vector3> path, float margin, string terrainAsset)
+        {
             var terrain = Object.FindAnyObjectByType<Terrain>();
             string source = AssetDatabase.GetAssetPath(terrain.terrainData);
             if (source != terrainAsset)
@@ -126,7 +139,6 @@ namespace Rush.EditorTools
                 max = Vector3.Max(max, point);
             }
 
-            float margin = settings.worldMargin;
             TerrainData data = terrain.terrainData;
             data.size = new Vector3(max.x - min.x + margin * 2f, 120f, max.z - min.z + margin * 2f);
             terrain.transform.position = new Vector3(min.x - margin, -50f, min.z - margin);
@@ -204,7 +216,7 @@ namespace Rush.EditorTools
         }
 
         public static void CarveGaps(Terrain terrain, List<Vector3> path, List<float> distances,
-                                     float halfLength, float width, float floorWorldY)
+                                     float halfLength, float width, float floorWorldY, float edgeSoftness = 2f)
         {
             if (distances.Count == 0 || width <= 0f)
                 return;
@@ -223,10 +235,10 @@ namespace Rush.EditorTools
                 var b = new Vector2(b3.x, b3.z);
                 Vector3 mid = (a3 + b3) * 0.5f;
 
-                ForEachTexelNear(terrain, mid, halfLength + half + 2f, (z, x, world) =>
+                ForEachTexelNear(terrain, mid, halfLength + half + edgeSoftness, (z, x, world) =>
                 {
                     float distance = DistanceToSegment(world, a, b);
-                    float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(half + 2f, half - 0.5f, distance));
+                    float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(half + edgeSoftness, half - 0.5f, distance));
                     if (t > 0f)
                         heights[z, x] = Mathf.Lerp(heights[z, x], Mathf.Min(heights[z, x], floor), t);
                 });
