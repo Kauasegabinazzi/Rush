@@ -5,6 +5,7 @@
     "Rush.Core",
     "Rush.Movement",
     "Rush.Race",
+    "Rush.Presentation",
     "Unity.RenderPipelines.Core.Runtime",
     "Unity.RenderPipelines.Universal.Runtime"
   ],
